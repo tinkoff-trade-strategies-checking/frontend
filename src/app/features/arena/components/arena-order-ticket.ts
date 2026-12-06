@@ -628,10 +628,15 @@ export class ArenaOrderTicket {
       if (this.finished()) {
         return;
       }
+      const papers = this.papers();
+      const paperId = this.selectedPaperId();
+      if (papers.length === 0 || !paperId || !papers.some((p) => p.id === paperId)) {
+        return;
+      }
       // INV-6: оценка запрашивается у источника по параметрам формы (сторона, тип, цены), клиент не считает.
       const type = this.orderType();
       const draft: EstimateDraft = {
-        paperId: this.selectedPaperId(),
+        paperId,
         side: this.side(),
         type,
         lots: this.lots(),

@@ -70,6 +70,8 @@
                 size="m"
                 appearance="primary"
                 [disabled]="store.submitting()"
+                (pointerenter)="prefetchArena()"
+                (focus)="prefetchArena()"
                 (click)="startFirstTraining()"
               >
                 Начать первую тренировку
@@ -601,7 +603,9 @@
               appearance="primary"
               class="launch-btn"
               [disabled]="store.submitting() || !store.canSubmit()"
-              (click)="store.launch()"
+              (pointerenter)="prefetchArena()"
+              (focus)="prefetchArena()"
+              (click)="launchSession()"
             >
               Запустить
             </button>

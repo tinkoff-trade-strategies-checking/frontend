@@ -1,10 +1,13 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   OnInit,
+  PLATFORM_ID,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -35,6 +38,7 @@ import {
   TIMEFRAME_LABELS,
 } from './data/launch.models';
 import { LAUNCH_API_IMPL, WORKSHOP_API_IMPL } from '../../api-impls';
+import { STUB_MODE } from '../../core/api-mode';
 import { PaperPicker } from '../../shared/paper-picker/paper-picker';
 import { TermHint } from '../../shared/term-hint/term-hint';
 import { UiModeService } from '../../shared/ui-mode.service';
@@ -43,6 +47,18 @@ import { formatDecimalRu, formatDisplayDate, formatExecutionPct, formatRub } fro
 import { LaunchStore } from './launch.store';
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+let arenaChunkPrefetchPromise: Promise<unknown> | null = null;
+
+/** Лениво подгружает чанк Арены (включая lightweight-charts) заранее, чтобы переход с /new был мгновенным. */
+export function prefetchArenaChunk(): void {
+  if (arenaChunkPrefetchPromise) {
+    return;
+  }
+  arenaChunkPrefetchPromise = import('../arena/arena-page').catch(() => {
+    arenaChunkPrefetchPromise = null;
+  });
+}
 
 function parseIsoDay(isoDate: string): TuiDay | null {
   if (!ISO_DATE_RE.test(isoDate)) {
@@ -85,6 +101,9 @@ export class LaunchPage implements OnInit {
   protected readonly store = inject(LaunchStore);
   protected readonly uiMode = inject(UiModeService);
   private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly stubMode = inject(STUB_MODE);
 
   protected readonly customStartDay = computed<TuiDay | null>(() =>
     parseIsoDay(this.store.customStartDate()),
@@ -144,7 +163,19 @@ export class LaunchPage implements OnInit {
     this.store.applyPreset(preset);
   }
 
+  protected prefetchArena(): void {
+    if (!this.stubMode && isPlatformBrowser(this.platformId)) {
+      prefetchArenaChunk();
+    }
+  }
+
+  protected launchSession(): void {
+    this.prefetchArena();
+    void this.store.launch();
+  }
+
   protected startFirstTraining(): void {
+    this.prefetchArena();
     const quick = this.presets.find((preset) => preset.id === 'quick');
     if (quick) {
       this.store.applyPreset(quick);
@@ -178,6 +209,24 @@ export class LaunchPage implements OnInit {
 
   ngOnInit(): void {
     void this.initWithQueryParams();
+    this.scheduleArenaPrefetch();
+  }
+
+  private scheduleArenaPrefetch(): void {
+    if (this.stubMode || !isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    const win = globalThis as typeof globalThis & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(() => prefetchArenaChunk(), { timeout: 1500 });
+      this.destroyRef.onDestroy(() => win.cancelIdleCallback?.(idleId));
+      return;
+    }
+    const timer = setTimeout(() => prefetchArenaChunk(), 300);
+    this.destroyRef.onDestroy(() => clearTimeout(timer));
   }
 
   private async initWithQueryParams(): Promise<void> {
