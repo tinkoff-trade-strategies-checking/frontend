@@ -223,7 +223,8 @@ describe('ReportPage', () => {
     const text = (root.textContent ?? '').replace(/\u00a0/g, ' ');
     expect(text).toContain('S-NO-ALGO');
     expect(text).toContain('SBER');
-    expect(text).toContain('Сравнение с алгоритмом недоступно');
+    expect(text).toContain('Сравнение с фоновым алгоритмом отключено');
+    expect(text).not.toContain('Разобрать расхождения');
     expect(text).not.toContain('Алгоритм впереди');
     expect(text).toContain('Нет данных');
     expect(root.querySelector('.stub-underwater')).toBeNull();
@@ -244,11 +245,11 @@ describe('ReportPage', () => {
 
     tabButton('Расхождения').click();
     fixture.detectChanges();
-    expect(root.textContent).toContain('Разбор расхождений недоступен');
+    expect(root.textContent).toContain('Разбор расхождений отключён');
 
     tabButton('Обратная проверка').click();
     fixture.detectChanges();
-    expect(root.textContent).toContain('Обратная проверка недоступна');
+    expect(root.textContent).toContain('Обратная проверка отключена');
 
     tabButton('Сделки').click();
     fixture.detectChanges();

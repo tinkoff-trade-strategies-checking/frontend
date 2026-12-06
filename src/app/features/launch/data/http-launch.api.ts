@@ -122,11 +122,13 @@ export class HttpLaunchApi implements LaunchApi {
 
   async startSession(command: StartSessionCommand): Promise<LaunchCommandResult> {
     try {
+      const compareWithAlgorithm = command.compareWithAlgorithm ?? true;
       const created = await this.api.invoke(createSession, {
         body: {
           ...command,
           paperIds: command.paperIds === null ? null : [...command.paperIds],
-          backgroundAlgorithmId: command.backgroundAlgorithmId,
+          compareWithAlgorithm,
+          backgroundAlgorithmId: compareWithAlgorithm ? command.backgroundAlgorithmId : null,
         },
       });
       return { accepted: true, sessionId: created.sessionId };

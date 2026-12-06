@@ -120,6 +120,8 @@ export interface StartSessionCommand {
   /** Money из контракта (INV-6): десятичная строка рублей, до 2 знаков. */
   readonly initialCapital: string;
   readonly backgroundAlgorithmId: string | null;
+  /** Включить фоновое сравнение с алгоритмом (по умолчанию true). */
+  readonly compareWithAlgorithm?: boolean;
 }
 
 export type LaunchCommandResult =

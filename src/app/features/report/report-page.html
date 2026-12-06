@@ -200,9 +200,17 @@
           </div>
         </div>
         <div class="verdict-actions">
-          <button tuiButton type="button" size="s" appearance="primary" (click)="goToDivergences()">
-            Разобрать расхождения
-          </button>
+          @if (rep.divergences !== null) {
+            <button
+              tuiButton
+              type="button"
+              size="s"
+              appearance="primary"
+              (click)="goToDivergences()"
+            >
+              Разобрать расхождения
+            </button>
+          }
           <a
             tuiButton
             size="s"
@@ -239,6 +247,9 @@
               «{{ rep.backgroundAlgorithmName }}»
             }
           </h2>
+          @if (!rep.comparison) {
+            <span tuiBadge size="s" appearance="neutral">Без сравнения</span>
+          }
         </div>
         @if (rep.comparison; as cmp) {
           <div class="comparison-grid">
@@ -336,7 +347,7 @@
           </div>
         } @else {
           <div class="empty-state tui-text_body-s muted">
-            Сравнение с алгоритмом недоступно: фоновый прогон пока не выполняется.
+            Сравнение с фоновым алгоритмом отключено для этой сессии.
           </div>
         }
       </section>
@@ -684,7 +695,8 @@
           <div class="tab-body">
             @if (rep.divergences === null) {
               <div class="empty-state tui-text_body-s muted">
-                Разбор расхождений недоступен: фоновый прогон пока не выполняется.
+                Разбор расхождений отключён: в этой сессии сравнение с фоновым алгоритмом не
+                запускалось.
               </div>
             } @else {
               @if (rep.finishedEarly) {
@@ -911,7 +923,8 @@
 
             @if (rep.reverseCheckTrades === null) {
               <div class="empty-state tui-text_body-s muted">
-                Обратная проверка недоступна: фоновый прогон пока не выполняется.
+                Обратная проверка отключена: в этой сессии сравнение с фоновым алгоритмом не
+                запускалось.
               </div>
             } @else if (rep.reverseCheckTrades.length === 0) {
               <div class="empty-state tui-text_body-s muted">

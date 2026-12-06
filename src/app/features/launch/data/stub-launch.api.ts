@@ -258,7 +258,9 @@ export class StubLaunchApi implements LaunchApi {
       paperCount: papersCount,
       customStartDate: blind ? null : (command.customStartDate ?? null),
       netReturnPct: null,
-      backgroundAlgorithmId: command.backgroundAlgorithmId,
+      compareWithAlgorithm: command.compareWithAlgorithm ?? true,
+      backgroundAlgorithmId:
+        (command.compareWithAlgorithm ?? true) ? command.backgroundAlgorithmId : null,
     });
     return { accepted: true, sessionId };
   }

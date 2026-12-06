@@ -94,6 +94,9 @@ export class LaunchPage implements OnInit {
     ...this.store.backgroundAlgorithms().map((algo) => algo.id),
   ]);
   protected readonly backgroundAlgorithmLabel = computed<string>(() => {
+    if (!this.store.compareWithAlgorithm()) {
+      return 'Отключено (без сравнения)';
+    }
     const selected = this.store.selectedBackgroundAlgorithm();
     if (selected) {
       return `${selected.name} · v${selected.latestVersion} · ${selected.author}`;
@@ -260,6 +263,10 @@ export class LaunchPage implements OnInit {
     if (next !== undefined) {
       this.store.setRegime(next);
     }
+  }
+
+  protected onCompareModeIndexChange(index: number): void {
+    this.store.setCompareWithAlgorithm(index === 0);
   }
 
   protected onStartModeIndexChange(index: number): void {

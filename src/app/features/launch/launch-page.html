@@ -22,7 +22,9 @@
       <li class="step-arrow" aria-hidden="true">→</li>
       <li class="step">
         <span class="step-num">3</span>
-        <span>Разберите ошибки с алгоритмом</span>
+        <span>{{
+          store.compareWithAlgorithm() ? 'Разберите ошибки с алгоритмом' : 'Изучите отчёт и метрики'
+        }}</span>
       </li>
     </ol>
   </header>
@@ -99,6 +101,66 @@
           </div>
         </section>
 
+        <section class="panel" aria-label="Сравнение с алгоритмом">
+          <div class="panel-header">
+            <h2 class="tui-text_h6">Сравнение с алгоритмом</h2>
+            @if (!store.compareWithAlgorithm()) {
+              <span tuiBadge size="s" appearance="neutral">Отключено</span>
+            }
+          </div>
+          <div class="panel-body">
+            <div class="field-group">
+              <tui-segmented
+                size="s"
+                aria-label="Режим сравнения с алгоритмом"
+                [activeItemIndex]="store.compareWithAlgorithm() ? 0 : 1"
+                (activeItemIndexChange)="onCompareModeIndexChange($event)"
+              >
+                <button id="launch-compare-on" type="button">Сравнивать с алгоритмом</button>
+                <button id="launch-compare-off" type="button">Без сравнения</button>
+              </tui-segmented>
+            </div>
+
+            @if (store.compareWithAlgorithm()) {
+              <div class="field-group">
+                <label tuiLabel for="launch-background-algorithm" class="field-label">
+                  Алгоритм для сравнения
+                  <tui-textfield
+                    tuiChevron
+                    tuiTextfieldSize="s"
+                    [tuiTextfieldCleaner]="false"
+                    [stringify]="backgroundAlgorithmStringify"
+                  >
+                    <select
+                      id="launch-background-algorithm"
+                      tuiSelect
+                      [items]="backgroundAlgorithmOptions()"
+                      [ngModel]="store.backgroundAlgorithmId() ?? ''"
+                      (ngModelChange)="store.setBackgroundAlgorithm($event ? $event : null)"
+                    ></select>
+                  </tui-textfield>
+                </label>
+                @if (store.backgroundAlgorithmsError()) {
+                  <p class="tui-text_body-xs muted hint">
+                    Не удалось загрузить каталог алгоритмов — доступен эталон платформы по
+                    умолчанию.
+                  </p>
+                } @else {
+                  <p class="tui-text_body-s muted hint">
+                    Выбранный алгоритм торгует на том же отрезке с тем же капиталом и правилами
+                    исполнения.
+                  </p>
+                }
+              </div>
+            } @else {
+              <p class="tui-text_body-s muted hint">
+                Фоновый алгоритм не запускается: в отчёте будут ваши метрики, кривая капитала,
+                бенчмарк IMOEX и журнал сделок (без вкладок расхождений и обратной проверки).
+              </p>
+            }
+          </div>
+        </section>
+
         <button
           id="launch-advanced-toggle"
           type="button"
@@ -111,8 +173,7 @@
           <span class="advanced-toggle-text">
             <span class="advanced-toggle-title">Настроить вручную</span>
             <span class="advanced-toggle-hint muted">
-              длительность, шаг свечей, своя дата, выбор бумаг (до {{ maxSessionPapers }}), капитал,
-              фоновый алгоритм
+              длительность, шаг свечей, своя дата, выбор бумаг (до {{ maxSessionPapers }}), капитал
             </span>
           </span>
           <span class="advanced-toggle-chevron" aria-hidden="true">
@@ -363,7 +424,7 @@
 
             <section class="panel">
               <div class="panel-header">
-                <h2 class="tui-text_h6">Начальный капитал и фоновый алгоритм</h2>
+                <h2 class="tui-text_h6">Начальный капитал</h2>
               </div>
               <div class="panel-body">
                 <div class="field-group">
@@ -397,37 +458,6 @@
                   } @else {
                     <p class="tui-text_body-s muted hint">
                       От 10 000 до 100 000 000 ₽, до 2 знаков.
-                    </p>
-                  }
-                </div>
-
-                <div class="field-group">
-                  <label tuiLabel for="launch-background-algorithm" class="field-label">
-                    Фоновый алгоритм сравнения
-                    <tui-textfield
-                      tuiChevron
-                      tuiTextfieldSize="s"
-                      [tuiTextfieldCleaner]="false"
-                      [stringify]="backgroundAlgorithmStringify"
-                    >
-                      <select
-                        id="launch-background-algorithm"
-                        tuiSelect
-                        [items]="backgroundAlgorithmOptions()"
-                        [ngModel]="store.backgroundAlgorithmId() ?? ''"
-                        (ngModelChange)="store.setBackgroundAlgorithm($event ? $event : null)"
-                      ></select>
-                    </tui-textfield>
-                  </label>
-                  @if (store.backgroundAlgorithmsError()) {
-                    <p class="tui-text_body-xs muted hint">
-                      Не удалось загрузить каталог алгоритмов — доступен эталон платформы по
-                      умолчанию.
-                    </p>
-                  } @else {
-                    <p class="tui-text_body-s muted hint">
-                      Фоновый алгоритм торгует на том же отрезке с тем же капиталом и правилами
-                      исполнения.
                     </p>
                   }
                 </div>

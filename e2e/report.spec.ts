@@ -58,13 +58,15 @@ test('report/S-NO-ALGO: поля null не роняют страницу', async
   await expect(
     page.locator('.report-header').getByText('S-NO-ALGO', { exact: true }),
   ).toBeVisible();
-  await expect(page.getByText('Сравнение с алгоритмом недоступно')).toBeVisible();
+  await expect(
+    page.getByText('Сравнение с фоновым алгоритмом отключено для этой сессии.'),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'Расхождения', exact: true }).click();
-  await expect(page.getByText('Разбор расхождений недоступен')).toBeVisible();
+  await expect(page.getByText('Разбор расхождений отключён')).toBeVisible();
 
   await page.getByRole('button', { name: 'Обратная проверка' }).click();
-  await expect(page.getByText('Обратная проверка недоступна')).toBeVisible();
+  await expect(page.getByText('Обратная проверка отключена')).toBeVisible();
 
   await page.getByRole('button', { name: 'Сделки' }).click();
   await expect(page.locator('tbody tr').first()).toBeVisible();

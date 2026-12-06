@@ -21,6 +21,7 @@ export interface StubSessionRecord {
   readonly customStartDate: string | null;
   readonly netReturnPct: number | null;
   readonly backgroundAlgorithmId?: string | null;
+  readonly compareWithAlgorithm?: boolean;
 }
 
 export function formatMoscowDate(iso: string): string {
