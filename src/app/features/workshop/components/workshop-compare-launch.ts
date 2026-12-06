@@ -141,7 +141,9 @@ export class WorkshopCompareLaunch implements OnInit {
       return this.paperCount() >= opts.minPapers && this.paperCount() <= opts.maxPapers;
     }
     return (
-      Boolean(this.customStartDate().trim()) && this.selectedPaperIds().length >= opts.minPapers
+      Boolean(this.customStartDate().trim()) &&
+      this.selectedPaperIds().length >= opts.minPapers &&
+      this.selectedPaperIds().length <= opts.maxPapers
     );
   });
 

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
+import { TuiButton, TuiInput, TuiNotification, TuiTextfield } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
 import { PaperFundamentalsModal } from '../paper-fundamentals/paper-fundamentals-modal';
 import {
@@ -45,7 +45,15 @@ export interface PaperSectorGroup {
 
 @Component({
   selector: 'app-paper-picker',
-  imports: [FormsModule, TuiBadge, TuiButton, TuiInput, TuiTextfield, PaperFundamentalsModal],
+  imports: [
+    FormsModule,
+    TuiBadge,
+    TuiButton,
+    TuiInput,
+    TuiNotification,
+    TuiTextfield,
+    PaperFundamentalsModal,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './paper-picker.html',
   styleUrl: './paper-picker.less',
@@ -56,6 +64,7 @@ export class PaperPicker {
   readonly loading = input(false);
   readonly compact = input(false);
   readonly minSelected = input(1);
+  readonly maxSelected = input<number | null>(null);
   readonly inputId = input('paper-picker-search');
   readonly showFundamentals = input(true);
 
@@ -80,6 +89,16 @@ export class PaperPicker {
   protected readonly normalizedQuery = computed(() => this.searchQuery().trim().toLowerCase());
 
   protected readonly selectedSet = computed(() => new Set(this.selectedIds()));
+
+  protected readonly isOverMax = computed(() => {
+    const max = this.maxSelected();
+    return max !== null && this.selectedIds().length > max;
+  });
+
+  protected readonly isAtMax = computed(() => {
+    const max = this.maxSelected();
+    return max !== null && this.selectedIds().length >= max;
+  });
 
   protected readonly categories = computed<readonly PaperCategoryChip[]>(() => {
     const all = this.papers();
@@ -254,7 +273,7 @@ export class PaperPicker {
 
   protected readonly canSelectAll = computed(() => {
     const all = this.papers();
-    if (all.length === 0) {
+    if (all.length === 0 || this.isAtMax()) {
       return false;
     }
     const selected = this.selectedSet();
@@ -262,7 +281,7 @@ export class PaperPicker {
   });
 
   protected readonly canSelectFiltered = computed(() => {
-    if (!this.isFiltered()) {
+    if (!this.isFiltered() || this.isAtMax()) {
       return false;
     }
     const filtered = this.filteredPapers();
@@ -330,11 +349,15 @@ export class PaperPicker {
   protected toggleGroupSelection(group: PaperSectorGroup, event: Event): void {
     event.stopPropagation();
     const next = new Set(this.selectedIds());
+    const max = this.maxSelected();
     const allSelected = group.selectedCount === group.papers.length;
     for (const paper of group.papers) {
       if (allSelected) {
         next.delete(paper.id);
       } else {
+        if (max !== null && !next.has(paper.id) && next.size >= max) {
+          break;
+        }
         next.add(paper.id);
       }
     }
@@ -349,6 +372,10 @@ export class PaperPicker {
     if (this.selectedSet().has(paperId)) {
       this.selectedIdsChange.emit(current.filter((id) => id !== paperId));
     } else {
+      const max = this.maxSelected();
+      if (max !== null && current.length >= max) {
+        return;
+      }
       this.selectedIdsChange.emit([...current, paperId]);
     }
   }
@@ -364,15 +391,21 @@ export class PaperPicker {
     if (!this.canSelectAll()) {
       return;
     }
-    this.selectedIdsChange.emit(this.papers().map((paper) => paper.id));
+    const max = this.maxSelected();
+    const allIds = this.papers().map((paper) => paper.id);
+    this.selectedIdsChange.emit(max !== null ? allIds.slice(0, max) : allIds);
   }
 
   protected selectFiltered(): void {
     if (!this.canSelectFiltered()) {
       return;
     }
+    const max = this.maxSelected();
     const next = new Set(this.selectedIds());
     for (const paper of this.filteredPapers()) {
+      if (max !== null && !next.has(paper.id) && next.size >= max) {
+        break;
+      }
       next.add(paper.id);
     }
     const ordered = this.papers()

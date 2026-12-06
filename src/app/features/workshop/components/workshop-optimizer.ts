@@ -351,18 +351,39 @@ export class WorkshopOptimizer implements OnInit {
     return Math.min(100, Math.round((this.completedCount() / total) * 100));
   });
 
+  protected readonly pairExceedsLimit = computed(() =>
+    this.isPairDisabled(this.durationDays(), this.timeframe()),
+  );
+
   protected readonly canStart = computed(() => {
     const opts = this.options();
-    if (!opts || !this.latestVersion() || this.running()) {
+    if (!opts || !this.latestVersion() || this.running() || this.pairExceedsLimit()) {
       return false;
     }
     if (this.previewGrid().length === 0) {
       return false;
     }
     return (
-      Boolean(this.customStartDate().trim()) && this.selectedPaperIds().length >= opts.minPapers
+      Boolean(this.customStartDate().trim()) &&
+      this.selectedPaperIds().length >= opts.minPapers &&
+      this.selectedPaperIds().length <= opts.maxPapers
     );
   });
+
+  protected isPairDisabled(days: SessionDurationDays, tf: CandleTimeframe): boolean {
+    const opts = this.options();
+    if (!opts) {
+      return false;
+    }
+    const limits = opts.runMaxDurationDaysByTimeframe ?? opts.maxDurationDaysByTimeframe;
+    const maxDays = limits[tf];
+    return maxDays !== undefined && days > maxDays;
+  }
+
+  protected runLimitHint(opts: LaunchOptions): string {
+    const maxBars = opts.executionRules.runMaxBars ?? opts.executionRules.maxBars;
+    return `больше ${maxBars.toLocaleString('ru-RU')} свечей`;
+  }
 
   constructor() {
     effect(() => {

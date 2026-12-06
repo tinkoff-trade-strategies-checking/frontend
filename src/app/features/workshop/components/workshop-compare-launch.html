@@ -150,13 +150,16 @@
           </label>
 
           <div class="field-block papers-field">
-            <span class="tui-text_body-xs muted">Бумаги</span>
+            <span class="tui-text_body-xs muted"
+              >Бумаги (до {{ opts.maxPapers }} бумаг, лимит — до 300)</span
+            >
             <app-paper-picker
               [papers]="availablePapers()"
               [selectedIds]="selectedPaperIds()"
               [loading]="loadingPapers()"
               [compact]="true"
               [minSelected]="opts.minPapers"
+              [maxSelected]="opts.maxPapers"
               inputId="compare-papers-search"
               (selectedIdsChange)="onSelectedPaperIdsChange($event)"
             />

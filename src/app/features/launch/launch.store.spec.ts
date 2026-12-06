@@ -253,4 +253,14 @@ describe('LaunchStore: фоновый алгоритм', () => {
     // Пресеты количества бумаг в слепом режиме компактны, а не 60 кнопок.
     expect(store.paperCountOptions().length).toBeLessThanOrEqual(7);
   });
+
+  it('блокирует запуск и показывает подсказку при превышении лимита бумаг', async () => {
+    const { store } = setup(() => Promise.resolve(makeWorkshopPage([])));
+    await store.init();
+
+    const maxPapers = store.maxPapersLimit();
+    store.setPaperCount(maxPapers + 1);
+    expect(store.canSubmit()).toBe(false);
+    expect(store.submitBlockHint()).toContain('300');
+  });
 });

@@ -5,6 +5,8 @@ export type TraderKind = 'human';
 // Границы своего значения начального капитала (decisions.md, 19.11.2026), до 2 знаков.
 export const MIN_INITIAL_CAPITAL_RUB = 10_000;
 export const MAX_INITIAL_CAPITAL_RUB = 100_000_000;
+/** Максимум бумаг в одной сессии / прогоне (ограничение платформы). */
+export const MAX_SESSION_PAPERS = 300;
 
 export type SessionDurationDays = 20 | 60 | 120 | 250;
 

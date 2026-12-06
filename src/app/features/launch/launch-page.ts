@@ -25,6 +25,7 @@ import {
   LAUNCH_PRESETS,
   LaunchPreset,
   MAX_INITIAL_CAPITAL_RUB,
+  MAX_SESSION_PAPERS,
   MIN_INITIAL_CAPITAL_RUB,
   REGIME_HINTS,
   REGIME_HINTS_BASIC,
@@ -117,6 +118,7 @@ export class LaunchPage implements OnInit {
 
   protected readonly minCapital = MIN_INITIAL_CAPITAL_RUB;
   protected readonly maxCapital = MAX_INITIAL_CAPITAL_RUB;
+  protected readonly maxSessionPapers = MAX_SESSION_PAPERS;
   protected readonly timeframeLabels = TIMEFRAME_LABELS;
   protected readonly timeframeHumanHints = TIMEFRAME_HUMAN_HINTS;
   protected readonly regimeLabels = REGIME_LABELS;

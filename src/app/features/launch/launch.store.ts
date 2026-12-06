@@ -11,6 +11,7 @@ import {
   LaunchPresetId,
   MarketRegime,
   MAX_INITIAL_CAPITAL_RUB,
+  MAX_SESSION_PAPERS,
   MIN_INITIAL_CAPITAL_RUB,
   SessionDurationDays,
   StartMode,
@@ -161,12 +162,20 @@ export class LaunchStore {
 
   readonly isBlind = computed(() => this.startMode() === 'random');
 
+  readonly maxPapersLimit = computed<number>(() => {
+    const opts = this.options();
+    if (!opts) {
+      return MAX_SESSION_PAPERS;
+    }
+    return Math.min(MAX_SESSION_PAPERS, opts.maxPapers);
+  });
+
   readonly paperCountOptions = computed<readonly number[]>(() => {
     const opts = this.options();
     if (!opts) {
       return [];
     }
-    return buildPaperCountPresets(opts.minPapers, opts.maxPapers);
+    return buildPaperCountPresets(opts.minPapers, this.maxPapersLimit());
   });
 
   readonly selectedCustomPapers = computed(() => {
@@ -199,7 +208,11 @@ export class LaunchStore {
     if (this.pairExceedsLimit()) {
       return `Выбранная пара шаг × длительность даёт больше ${opts.executionRules.maxBars.toLocaleString('ru-RU')} свечей — выберите другой шаг или длительность.`;
     }
+    const maxPapers = this.maxPapersLimit();
     if (this.isBlind()) {
+      if (this.paperCount() < opts.minPapers || this.paperCount() > maxPapers) {
+        return `Количество бумаг — от ${opts.minPapers} до ${maxPapers} (максимум до ${MAX_SESSION_PAPERS} бумаг).`;
+      }
       return null;
     }
     if (!this.customStartDate().trim()) {
@@ -209,6 +222,9 @@ export class LaunchStore {
       return opts.minPapers === 1
         ? 'Выберите хотя бы одну бумагу.'
         : `Выберите не менее ${opts.minPapers} бумаг.`;
+    }
+    if (this.selectedPaperIds().length > maxPapers) {
+      return `Выбрано ${this.selectedPaperIds().length} бумаг — допускается до ${maxPapers} бумаг.`;
     }
     return null;
   });
@@ -244,7 +260,7 @@ export class LaunchStore {
       return false;
     }
     if (this.isBlind()) {
-      return this.paperCount() >= opts.minPapers && this.paperCount() <= opts.maxPapers;
+      return this.paperCount() >= opts.minPapers && this.paperCount() <= this.maxPapersLimit();
     }
     return this.submitBlockHint() === null;
   });

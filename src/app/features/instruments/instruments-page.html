@@ -60,6 +60,12 @@
     </tui-segmented>
   </header>
 
+  <div tuiNotification appearance="info" size="s">
+    Справочник и калькуляторы: облигации, БПИФ/ETF, фьючерсы и опционы сейчас работают только для
+    расчётов и анализа — торговать ими на Арене и в Мастерской пока нельзя (для прогонов доступны
+    только акции MOEX, до 300 бумаг).
+  </div>
+
   @if (store.error(); as error) {
     <div tuiNotification appearance="negative" size="s" class="error-row">
       <span>{{ error }}</span>

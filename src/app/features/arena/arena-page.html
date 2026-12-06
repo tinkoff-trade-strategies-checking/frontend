@@ -28,7 +28,7 @@
         [sessionId]="store.sessionId()"
         [paper]="store.selectedPaper()"
         [blind]="store.blind()"
-        [finished]="store.finished()"
+        [finished]="store.finished() || readOnly()"
       />
       @if (readOnly()) {
         @if (reportRoute(); as route) {
