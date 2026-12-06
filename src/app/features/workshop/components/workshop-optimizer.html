@@ -93,7 +93,14 @@
               (activeItemIndexChange)="onDurationIndexChange(opts.durations, $event)"
             >
               @for (days of opts.durations; track days) {
-                <button type="button" [disabled]="running()">{{ days }} дн.</button>
+                @let off = isPairDisabled(days, timeframe());
+                <button
+                  type="button"
+                  [disabled]="running() || off"
+                  [attr.title]="off ? runLimitHint(opts) : null"
+                >
+                  {{ days }} дн.
+                </button>
               }
             </tui-segmented>
           </div>
@@ -106,7 +113,14 @@
               (activeItemIndexChange)="onTimeframeIndexChange(opts.availableTimeframes, $event)"
             >
               @for (tf of opts.availableTimeframes; track tf) {
-                <button type="button" [disabled]="running()">{{ timeframeLabels[tf] }}</button>
+                @let off = isPairDisabled(durationDays(), tf);
+                <button
+                  type="button"
+                  [disabled]="running() || off"
+                  [attr.title]="off ? runLimitHint(opts) : null"
+                >
+                  {{ timeframeLabels[tf] }}
+                </button>
               }
             </tui-segmented>
           </div>
@@ -140,13 +154,16 @@
         </div>
 
         <div class="field-block">
-          <span class="tui-text_body-xs muted">Бумаги</span>
+          <span class="tui-text_body-xs muted"
+            >Бумаги (до {{ opts.maxPapers }} бумаг, лимит — до 300)</span
+          >
           <app-paper-picker
             [papers]="availablePapers()"
             [selectedIds]="selectedPaperIds()"
             [loading]="loadingPapers()"
             [compact]="true"
             [minSelected]="opts.minPapers"
+            [maxSelected]="opts.maxPapers"
             inputId="opt-papers-search"
             (selectedIdsChange)="onSelectedPaperIdsChange($event)"
           />

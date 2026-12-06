@@ -56,11 +56,20 @@
           <span
             tuiBadge
             size="s"
-            [appearance]="selectedIds().length < minSelected() ? 'warning' : 'neutral'"
+            [appearance]="
+              isOverMax()
+                ? 'negative'
+                : selectedIds().length < minSelected()
+                  ? 'warning'
+                  : 'neutral'
+            "
             class="picker-counter-badge num"
           >
             Выбрано: {{ selectedIds().length }} из {{ papers().length }}
           </span>
+          @if (maxSelected(); as max) {
+            <span class="tui-text_body-xs muted num">Лимит: до {{ max }} бумаг</span>
+          }
           @if (isFiltered()) {
             <span class="tui-text_body-xs muted num">
               Показано: {{ filteredPapers().length }}
@@ -114,6 +123,18 @@
         </div>
       </div>
     </div>
+
+    @if (isOverMax()) {
+      <div tuiNotification appearance="negative" size="s" role="alert">
+        Выбрано {{ selectedIds().length }} бумаг — максимум для запуска: до {{ maxSelected() }}
+        бумаг. Уберите лишние бумаги.
+      </div>
+    } @else if (isAtMax() && papers().length > (maxSelected() ?? 0)) {
+      <div tuiNotification appearance="info" size="s">
+        Достигнут лимит выбора (до {{ maxSelected() }} бумаг). Чтобы добавить другую бумагу, снимите
+        отметку с одной из выбранных.
+      </div>
+    }
 
     <div
       class="selected-tray"
@@ -214,6 +235,7 @@
                     type="button"
                     role="option"
                     class="picker-row-select"
+                    [disabled]="!selected && isAtMax()"
                     [attr.aria-selected]="selected"
                     (click)="toggle(paper.id)"
                   >
@@ -250,6 +272,7 @@
               type="button"
               role="option"
               class="picker-row-select"
+              [disabled]="!selected && isAtMax()"
               [attr.aria-selected]="selected"
               (click)="toggle(paper.id)"
             >

@@ -7,6 +7,7 @@ import {
   LaunchCustomPaper,
   LaunchOptions,
   MAX_INITIAL_CAPITAL_RUB,
+  MAX_SESSION_PAPERS,
   MIN_INITIAL_CAPITAL_RUB,
   StartSessionCommand,
 } from './launch.models';
@@ -123,7 +124,7 @@ export class StubLaunchApi implements LaunchApi {
       defaultCapitalRub: 1_000_000,
       backgroundAlgorithmName: 'Эталон платформы',
       minPapers: MIN_PAPERS,
-      maxPapers: CUSTOM_PAPERS.length,
+      maxPapers: Math.min(MAX_SESSION_PAPERS, CUSTOM_PAPERS.length),
       defaultPaperCount: 3,
       executionRules: {
         commissionPct: 0.3,
@@ -178,7 +179,12 @@ export class StubLaunchApi implements LaunchApi {
     } else {
       const ids = command.paperIds ?? [];
       const validIds = new Set(CUSTOM_PAPERS.map((p) => p.id));
-      if (ids.length < MIN_PAPERS || ids.some((id) => !validIds.has(id))) {
+      const maxAllowed = Math.min(MAX_SESSION_PAPERS, CUSTOM_PAPERS.length);
+      if (
+        ids.length < MIN_PAPERS ||
+        ids.length > maxAllowed ||
+        ids.some((id) => !validIds.has(id))
+      ) {
         return {
           accepted: false,
           reason: 'INVALID_PARAMS',
