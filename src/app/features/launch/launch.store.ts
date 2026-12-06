@@ -136,6 +136,7 @@ export class LaunchStore {
   readonly paperCount = signal(3);
   readonly selectedPaperIds = signal<readonly string[]>([]);
   readonly initialCapitalRub = signal<number | null>(1_000_000);
+  readonly compareWithAlgorithm = signal<boolean>(true);
   readonly backgroundAlgorithmId = signal<string | null>(null);
 
   constructor() {
@@ -184,6 +185,9 @@ export class LaunchStore {
   });
 
   readonly selectedBackgroundAlgorithm = computed<WorkshopAlgorithmSummary | null>(() => {
+    if (!this.compareWithAlgorithm()) {
+      return null;
+    }
     const id = this.backgroundAlgorithmId();
     if (id === null) {
       return null;
@@ -442,8 +446,16 @@ export class LaunchStore {
     this.rejection.set(null);
   }
 
+  setCompareWithAlgorithm(enabled: boolean): void {
+    this.compareWithAlgorithm.set(enabled);
+    this.rejection.set(null);
+  }
+
   setBackgroundAlgorithm(algorithmId: string | null): void {
     this.backgroundAlgorithmId.set(algorithmId);
+    if (algorithmId !== null) {
+      this.compareWithAlgorithm.set(true);
+    }
     this.rejection.set(null);
   }
 
@@ -485,7 +497,8 @@ export class LaunchStore {
         paperCount: blind ? this.paperCount() : null,
         paperIds: blind ? null : this.selectedPaperIds(),
         initialCapital: initialCapitalRub.toFixed(2),
-        backgroundAlgorithmId: this.backgroundAlgorithmId(),
+        compareWithAlgorithm: this.compareWithAlgorithm(),
+        backgroundAlgorithmId: this.compareWithAlgorithm() ? this.backgroundAlgorithmId() : null,
       });
 
       if (!result.accepted) {

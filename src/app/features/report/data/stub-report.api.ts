@@ -720,6 +720,7 @@ const REPORT_NO_ALGO: SessionReport = {
 
 function buildDynamicReport(session: StubSessionRecord): SessionReport {
   const base = session.blind ? REPORT_S0103 : REPORT_S0105;
+  const compareEnabled = session.compareWithAlgorithm ?? true;
   return {
     ...base,
     sessionId: session.sessionId,
@@ -731,6 +732,19 @@ function buildDynamicReport(session: StubSessionRecord): SessionReport {
     timeframe: session.timeframe,
     regime: session.regime,
     createdAt: formatMoscowDateTime(session.createdAt),
+    ...(compareEnabled
+      ? {}
+      : {
+          backgroundAlgorithmName: null,
+          algoMetrics: null,
+          comparison: null,
+          equityCurve: base.equityCurve.map((p) => ({ ...p, algoCapitalRub: null })),
+          underwaterCurve:
+            base.underwaterCurve?.map((p) => ({ ...p, algoDrawdownPct: null })) ?? null,
+          divergenceSummary: null,
+          divergences: null,
+          reverseCheckTrades: null,
+        }),
   };
 }
 

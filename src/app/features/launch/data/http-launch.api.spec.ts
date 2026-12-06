@@ -132,6 +132,23 @@ describe('HttpLaunchApi', () => {
     });
   });
 
+  it('запуск: передаёт compareWithAlgorithm = false и обнуляет backgroundAlgorithmId', async () => {
+    const pending = api.startSession({
+      ...COMMAND,
+      compareWithAlgorithm: false,
+      backgroundAlgorithmId: '0190-algo-1',
+    });
+    const req = controller.expectOne('/api/v1/sessions');
+    expect(req.request.body).toEqual(
+      expect.objectContaining({
+        compareWithAlgorithm: false,
+        backgroundAlgorithmId: null,
+      }),
+    );
+    req.flush({ sessionId: 'S-NO-CMP' }, { status: 201, statusText: 'Created' });
+    expect(await pending).toEqual({ accepted: true, sessionId: 'S-NO-CMP' });
+  });
+
   it('запуск: 503 воркера — ошибка, а не отказ', async () => {
     const pending = api.startSession(COMMAND);
     controller

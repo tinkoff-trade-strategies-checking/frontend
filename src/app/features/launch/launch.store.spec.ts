@@ -254,6 +254,30 @@ describe('LaunchStore: фоновый алгоритм', () => {
     expect(store.paperCountOptions().length).toBeLessThanOrEqual(7);
   });
 
+  it('позволяет отключить сравнение с алгоритмом и передаёт compareWithAlgorithm = false', async () => {
+    const { store, launchApi } = setup(() =>
+      Promise.resolve(makeWorkshopPage([makeAlgorithm({ id: 'A-PUB-1', name: 'SMA Cross' })])),
+    );
+    const startSpy = vi.spyOn(launchApi, 'startSession');
+    await store.init();
+
+    store.setBackgroundAlgorithm('A-PUB-1');
+    expect(store.compareWithAlgorithm()).toBe(true);
+    expect(store.selectedBackgroundAlgorithm()?.id).toBe('A-PUB-1');
+
+    store.setCompareWithAlgorithm(false);
+    expect(store.compareWithAlgorithm()).toBe(false);
+    expect(store.selectedBackgroundAlgorithm()).toBeNull();
+
+    expect(await store.launch()).toBe(true);
+    expect(startSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        compareWithAlgorithm: false,
+        backgroundAlgorithmId: null,
+      }),
+    );
+  });
+
   it('блокирует запуск и показывает подсказку при превышении лимита бумаг', async () => {
     const { store } = setup(() => Promise.resolve(makeWorkshopPage([])));
     await store.init();

@@ -207,7 +207,7 @@ export class ReportPage implements OnInit {
   protected verdictText(rep: SessionReport): string {
     const cmp = rep.comparison;
     if (!cmp) {
-      return 'Сравнение с фоновым алгоритмом недоступно — изучите метрики и сделки ниже.';
+      return 'Сравнение с фоновым алгоритмом отключено — изучите ваши метрики и сделки ниже.';
     }
     const algoName = rep.backgroundAlgorithmName ? ` «${rep.backgroundAlgorithmName}»` : '';
     const net = cmp.netReturn;
