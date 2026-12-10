@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { TuiButton, TuiIcon, TuiRoot } from '@taiga-ui/core';
-import { TuiSegmented } from '@taiga-ui/kit';
+import { TuiButton, TuiIcon, TuiNotification, TuiRoot } from '@taiga-ui/core';
+import { TuiBadge, TuiSegmented } from '@taiga-ui/kit';
 import { filter, map, startWith } from 'rxjs';
 import { STUB_MODE } from './core/api-mode';
 import { AuthService } from './core/auth/auth.service';
@@ -14,7 +14,17 @@ import { UiModeService } from './shared/ui-mode.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, TuiRoot, TuiButton, TuiIcon, TuiSegmented, BeginnerGlossary],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    TuiRoot,
+    TuiBadge,
+    TuiButton,
+    TuiIcon,
+    TuiNotification,
+    TuiSegmented,
+    BeginnerGlossary,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.less',
@@ -27,7 +37,12 @@ export class App {
   private readonly uiModeService = inject(UiModeService);
 
   protected readonly user = this.auth.user;
+  protected readonly isGuest = this.auth.isGuest;
   protected readonly stubMode = inject(STUB_MODE);
+  protected readonly guestBannerDismissed = signal(false);
+  protected readonly showGuestBanner = computed(
+    () => this.isGuest() && !this.guestBannerDismissed(),
+  );
   protected readonly showNav = computed(() => this.stubMode || this.user() !== null);
   protected readonly theme = this.themeService.theme;
   protected readonly uiMode = this.uiModeService.mode;
@@ -83,10 +98,15 @@ export class App {
     this.glossaryOpen.set(false);
   }
 
+  protected dismissGuestBanner(): void {
+    this.guestBannerDismissed.set(true);
+  }
+
   protected async logout(): Promise<void> {
     try {
       await this.auth.logout();
     } finally {
+      this.guestBannerDismissed.set(false);
       await this.router.navigate(['/login']);
     }
   }

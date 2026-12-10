@@ -62,6 +62,19 @@ describe('AuthService и authGuard', () => {
     await vi.waitFor(() => controller.expectOne('/api/v1/me').flush(USER));
     await done;
     expect(auth.user()).toEqual(USER);
+    expect(auth.isGuest()).toBe(false);
+  });
+
+  it('loginAsGuest: вызывает POST /auth/guest, ставит isGuest = true и перечитывает /me', async () => {
+    const GUEST = { ...USER, email: 'guest-abc@demo.local', guest: true };
+    const done = auth.loginAsGuest();
+    const req = controller.expectOne('/api/v1/auth/guest');
+    expect(req.request.method).toBe('POST');
+    req.flush(GUEST);
+    await vi.waitFor(() => controller.expectOne('/api/v1/me').flush(GUEST));
+    expect(await done).toEqual(GUEST);
+    expect(auth.user()).toEqual(GUEST);
+    expect(auth.isGuest()).toBe(true);
   });
 
   it('logout: забывает профиль и перечитывает /me за новым токеном', async () => {
