@@ -143,4 +143,54 @@ describe('LoginPage', () => {
       'Понятный разбор решений по шагам',
     ]);
   });
+
+  it('кнопка «Войти как гость»: вызывает /auth/guest и переводит на /new', async () => {
+    const navigate = await setup(false);
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+    controller.expectOne('/api/v1/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const guestBtn = root.querySelector<HTMLButtonElement>('#login-guest')!;
+    expect(guestBtn).not.toBeNull();
+    expect(guestBtn.textContent?.trim()).toBe('Войти как гость');
+
+    guestBtn.click();
+    fixture.detectChanges();
+
+    const req = controller.expectOne('/api/v1/auth/guest');
+    expect(req.request.method).toBe('POST');
+    req.flush({
+      id: 'g-1',
+      email: 'guest-abc123@demo.local',
+      role: 'USER',
+      guest: true,
+      uiMode: 'beginner',
+    });
+
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/new'));
+  });
+
+  it('кнопка «Войти как гость»: при ошибке показывает сообщение и остаётся на странице', async () => {
+    const navigate = await setup(false);
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+    controller.expectOne('/api/v1/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('#login-guest')!.click();
+    fixture.detectChanges();
+
+    controller
+      .expectOne('/api/v1/auth/guest')
+      .flush({ code: 'TOO_MANY_REQUESTS' }, { status: 429, statusText: 'Too Many Requests' });
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root.querySelector('[role="alert"]')?.textContent?.trim()).toBeTruthy();
+    });
+    expect(navigate).not.toHaveBeenCalled();
+  });
 });

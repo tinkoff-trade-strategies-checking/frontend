@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Api } from '../../api/api';
 import { getCurrentUser } from '../../api/fn/identity/get-current-user';
 import { login } from '../../api/fn/identity/login';
+import { loginGuest } from '../../api/fn/identity/login-guest';
 import { logout } from '../../api/fn/identity/logout';
 import { CurrentUser } from '../../api/models/current-user';
 import { toProblem } from '../api-problem';
@@ -35,6 +36,12 @@ export class AuthService {
     await this.api.invoke(login, { body: { email, password } });
     // После входа токен и cookie SESSION сменились; профиль нужен для шапки.
     await this.restore();
+  }
+
+  async loginGuest(): Promise<CurrentUser> {
+    const user = await this.api.invoke(loginGuest);
+    this.user.set(user);
+    return user;
   }
 
   async logout(): Promise<void> {

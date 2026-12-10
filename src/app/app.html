@@ -93,7 +93,9 @@
 
       @if (user(); as currentUser) {
         <div class="user">
-          <span class="user-email tui-text_body-s">{{ currentUser.email }}</span>
+          <span class="user-email tui-text_body-s">{{
+            currentUser.guest ? 'Гость' : currentUser.email
+          }}</span>
           <button tuiButton type="button" size="s" appearance="outline" (click)="logout()">
             Выйти
           </button>

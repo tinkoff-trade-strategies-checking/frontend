@@ -64,6 +64,22 @@ describe('AuthService и authGuard', () => {
     expect(auth.user()).toEqual(USER);
   });
 
+  it('loginGuest: вызывает POST /auth/guest и сохраняет гостевой профиль', async () => {
+    const guestUser: CurrentUser = {
+      id: 'g-1',
+      email: 'guest-abc123@demo.local',
+      role: 'USER',
+      guest: true,
+      uiMode: 'beginner',
+    };
+    const pending = auth.loginGuest();
+    const req = controller.expectOne('/api/v1/auth/guest');
+    expect(req.request.method).toBe('POST');
+    req.flush(guestUser);
+    expect(await pending).toEqual(guestUser);
+    expect(auth.user()).toEqual(guestUser);
+  });
+
   it('logout: забывает профиль и перечитывает /me за новым токеном', async () => {
     auth.user.set(USER);
     const done = auth.logout();

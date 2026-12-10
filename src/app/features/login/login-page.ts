@@ -103,6 +103,18 @@ export function safeReturnUrl(value: string | null): string {
             Войти
           </button>
         </form>
+        <div class="login-divider" aria-hidden="true"><span>или</span></div>
+        <button
+          id="login-guest"
+          tuiButton
+          type="button"
+          appearance="outline"
+          class="login-guest"
+          [disabled]="submitting()"
+          (click)="loginAsGuest()"
+        >
+          Войти как гость
+        </button>
       </div>
     </section>
   `,
@@ -208,9 +220,26 @@ export function safeReturnUrl(value: string | null): string {
       gap: 1rem;
     }
 
-    .login-submit {
+    .login-submit,
+    .login-guest {
       width: 100%;
       font-weight: 600;
+    }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--tui-text-tertiary);
+      font-size: 0.8125rem;
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--ttsc-border);
     }
   `,
 })
@@ -257,6 +286,22 @@ export class LoginPage implements OnInit {
       await this.leave();
     } catch (error) {
       this.error.set(errorMessage(error, 'Не удалось войти. Попробуйте ещё раз.'));
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  protected async loginAsGuest(): Promise<void> {
+    if (this.submitting()) {
+      return;
+    }
+    this.submitting.set(true);
+    this.error.set(null);
+    try {
+      await this.auth.loginGuest();
+      await this.leave();
+    } catch (error) {
+      this.error.set(errorMessage(error, 'Не удалось войти как гость. Попробуйте ещё раз.'));
     } finally {
       this.submitting.set(false);
     }

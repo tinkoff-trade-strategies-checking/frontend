@@ -214,6 +214,32 @@ describe('App', () => {
     expect(root.querySelector('.user button')?.textContent).toContain('Выйти');
   });
 
+  it('гостевая сессия: в шапке вместо служебной почты показывается «Гость»', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        provideRouter([]),
+        provideTaiga(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: STUB_MODE, useValue: false },
+      ],
+    }).compileComponents();
+    TestBed.inject(AuthService).user.set({
+      id: 'g-1',
+      email: 'guest-abc123@demo.local',
+      role: 'USER',
+      guest: true,
+      uiMode: 'beginner',
+    });
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.user-email')?.textContent?.trim()).toBe('Гость');
+  });
+
   it('переключает тему через кнопку #theme-toggle и обновляет атрибут tuiTheme', () => {
     localStorage.clear();
     const fixture = TestBed.createComponent(App);
