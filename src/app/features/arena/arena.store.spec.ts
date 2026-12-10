@@ -401,6 +401,31 @@ describe('ArenaStore', () => {
     expect(store.day()).toBe(27);
     expect(store.totalDays()).toBe(28);
   });
+
+  it('progressPct: 0 % на старте, 100 % на последней свече, при totalSteps <= 1 и при finished', () => {
+    const { store } = setup();
+
+    store.totalSteps.set(0);
+    store.step.set(0);
+    store.finished.set(false);
+    expect(store.progressPct()).toBe(0);
+
+    store.totalSteps.set(20);
+    store.step.set(0);
+    expect(store.progressPct()).toBe(0);
+
+    store.step.set(19);
+    expect(store.progressPct()).toBe(100);
+
+    store.totalSteps.set(1);
+    store.step.set(0);
+    expect(store.progressPct()).toBe(100);
+
+    store.totalSteps.set(20);
+    store.step.set(5);
+    store.finished.set(true);
+    expect(store.progressPct()).toBe(100);
+  });
 });
 
 function apiReplace(store: ArenaStore, orderId: string) {
