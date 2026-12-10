@@ -264,4 +264,31 @@ describe('App', () => {
     fixture.detectChanges();
     expect(root.querySelector('[role="dialog"]')).toBeNull();
   });
+
+  it('в гостевом режиме показывает бейдж «Гость» вместо email и закрываемый баннер', () => {
+    const fixture = TestBed.createComponent(App);
+    const auth = TestBed.inject(AuthService);
+    auth.user.set({
+      id: 'g-1',
+      email: 'guest-abc123@demo.local',
+      role: 'USER',
+      guest: true,
+      uiMode: 'beginner',
+    });
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[data-testid="guest-badge"]')?.textContent?.trim()).toBe('Гость');
+    expect(root.textContent).not.toContain('guest-abc123@demo.local');
+    expect(root.querySelector('#guest-login-btn')?.textContent?.trim()).toBe('Войти в аккаунт');
+    expect(root.querySelector('[data-testid="guest-banner"]')?.textContent).toContain(
+      'Вы в гостевом режиме',
+    );
+
+    root
+      .querySelector<HTMLButtonElement>('button[aria-label="Скрыть уведомление о гостевом режиме"]')
+      ?.click();
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid="guest-banner"]')).toBeNull();
+  });
 });

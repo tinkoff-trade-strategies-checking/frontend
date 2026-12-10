@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TuiButton, TuiIcon, TuiInput, TuiNotification } from '@taiga-ui/core';
@@ -98,11 +105,30 @@ export function safeReturnUrl(value: string | null): string {
             type="submit"
             appearance="primary"
             class="login-submit"
-            [disabled]="submitting()"
+            [disabled]="busy()"
           >
             Войти
           </button>
         </form>
+        <div class="login-divider" aria-hidden="true">
+          <span>или</span>
+        </div>
+        <div class="login-guest-block">
+          <button
+            id="login-guest-btn"
+            tuiButton
+            type="button"
+            appearance="outline"
+            class="login-submit"
+            [disabled]="busy()"
+            (click)="enterAsGuest()"
+          >
+            {{ guestSubmitting() ? 'Открываем гостевой режим…' : 'Войти как гость' }}
+          </button>
+          <p class="login-guest-hint">
+            Попробовать тренажёр без регистрации · временная сессия на 24 часа
+          </p>
+        </div>
       </div>
     </section>
   `,
@@ -212,6 +238,36 @@ export function safeReturnUrl(value: string | null): string {
       width: 100%;
       font-weight: 600;
     }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--tui-text-secondary);
+      font-size: 0.8125rem;
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--ttsc-border);
+    }
+
+    .login-guest-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .login-guest-hint {
+      margin: 0;
+      text-align: center;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--tui-text-secondary);
+    }
   `,
 })
 export class LoginPage implements OnInit {
@@ -223,6 +279,8 @@ export class LoginPage implements OnInit {
   protected readonly email = signal('');
   protected readonly password = signal('');
   protected readonly submitting = signal(false);
+  protected readonly guestSubmitting = signal(false);
+  protected readonly busy = computed(() => this.submitting() || this.guestSubmitting());
   protected readonly error = signal<string | null>(null);
 
   async ngOnInit(): Promise<void> {
@@ -247,7 +305,7 @@ export class LoginPage implements OnInit {
   }
 
   protected async submit(): Promise<void> {
-    if (this.submitting() || !this.email() || !this.password()) {
+    if (this.busy() || !this.email() || !this.password()) {
       return;
     }
     this.submitting.set(true);
@@ -259,6 +317,22 @@ export class LoginPage implements OnInit {
       this.error.set(errorMessage(error, 'Не удалось войти. Попробуйте ещё раз.'));
     } finally {
       this.submitting.set(false);
+    }
+  }
+
+  protected async enterAsGuest(): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+    this.guestSubmitting.set(true);
+    this.error.set(null);
+    try {
+      await this.auth.loginAsGuest();
+      await this.leave();
+    } catch (error) {
+      this.error.set(errorMessage(error, 'Не удалось открыть гостевой режим. Попробуйте ещё раз.'));
+    } finally {
+      this.guestSubmitting.set(false);
     }
   }
 

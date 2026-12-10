@@ -93,16 +93,58 @@
 
       @if (user(); as currentUser) {
         <div class="user">
-          <span class="user-email tui-text_body-s">{{ currentUser.email }}</span>
-          <button tuiButton type="button" size="s" appearance="outline" (click)="logout()">
-            Выйти
-          </button>
+          @if (currentUser.guest) {
+            <span tuiBadge size="s" appearance="info" data-testid="guest-badge">Гость</span>
+            <button
+              id="guest-login-btn"
+              tuiButton
+              type="button"
+              size="s"
+              appearance="outline"
+              (click)="logout()"
+            >
+              Войти в аккаунт
+            </button>
+          } @else {
+            <span class="user-email tui-text_body-s">{{ currentUser.email }}</span>
+            <button tuiButton type="button" size="s" appearance="outline" (click)="logout()">
+              Выйти
+            </button>
+          }
         </div>
       }
     </div>
   </header>
 
   <main class="content">
+    @if (showGuestBanner()) {
+      <div
+        tuiNotification
+        appearance="info"
+        size="s"
+        class="guest-banner"
+        data-testid="guest-banner"
+      >
+        <span class="tui-text_body-s">
+          Вы в гостевом режиме — сессии и алгоритмы хранятся временно (24 часа).
+        </span>
+        <div class="guest-banner-actions">
+          <button tuiButton type="button" size="xs" appearance="outline" (click)="logout()">
+            Войти в аккаунт
+          </button>
+          <button
+            tuiButton
+            type="button"
+            size="xs"
+            appearance="flat"
+            aria-label="Скрыть уведомление о гостевом режиме"
+            (click)="dismissGuestBanner()"
+          >
+            Скрыть
+          </button>
+        </div>
+      </div>
+    }
     <router-outlet />
   </main>
 

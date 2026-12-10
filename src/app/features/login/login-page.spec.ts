@@ -143,4 +143,54 @@ describe('LoginPage', () => {
       'Понятный разбор решений по шагам',
     ]);
   });
+
+  it('кнопка «Войти как гость» вызывает POST /auth/guest и переводит на /new', async () => {
+    const navigate = await setup(false);
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+    controller.expectOne('/api/v1/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const guestBtn = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '#login-guest-btn',
+    );
+    expect(guestBtn?.textContent?.trim()).toBe('Войти как гость');
+    guestBtn!.click();
+
+    const guestUser = {
+      id: 'g-1',
+      email: 'guest-123@demo.local',
+      role: 'USER',
+      guest: true,
+      uiMode: 'beginner',
+    };
+    const req = controller.expectOne('/api/v1/auth/guest');
+    expect(req.request.method).toBe('POST');
+    req.flush(guestUser);
+    await vi.waitFor(() => controller.expectOne('/api/v1/me').flush(guestUser));
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/new'));
+  });
+
+  it('при 429 TOO_MANY_REQUESTS на гостевом входе показывает понятную ошибку с Retry-After', async () => {
+    await setup(false);
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+    controller.expectOne('/api/v1/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('#login-guest-btn')!.click();
+    controller
+      .expectOne('/api/v1/auth/guest')
+      .flush(
+        { code: 'TOO_MANY_REQUESTS' },
+        { status: 429, statusText: 'Too Many Requests', headers: { 'Retry-After': '45' } },
+      );
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('45');
+  });
 });
