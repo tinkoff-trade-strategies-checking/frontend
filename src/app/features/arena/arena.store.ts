@@ -115,7 +115,10 @@ export class ArenaStore {
     if (total <= 0) {
       return 0;
     }
-    return Math.min(100, Math.round((this.step() / total) * 100));
+    if (this.finished() || total === 1 || this.step() >= total - 1) {
+      return 100;
+    }
+    return Math.min(100, Math.max(0, Math.round((this.step() / (total - 1)) * 100)));
   });
 
   readonly canStep = computed(() => !this.finished() && this.step() < this.totalSteps());
